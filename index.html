@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site de Jogos Épico</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Arial', sans-serif;
+    overflow: hidden;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    color: #fff;
+    text-align: center;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 10;
+    padding: 50px 20px;
+  }
+
+  h1 {
+    font-size: 3em;
+    margin-bottom: 50px;
+    color: #ff6f91;
+    text-shadow: 0 0 20px #ff6f91, 0 0 40px #ff6f91, 0 0 60px #ff6f91;
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff6f91, 0 0 20px #ff6f91, 0 0 30px #ff6f91; }
+    to { text-shadow: 0 0 20px #ff9472, 0 0 40px #ff9472, 0 0 60px #ff9472; }
+  }
+
+  .game-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .game {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 25px;
+    width: 220px;
+    transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 10px #ff6f91;
+  }
+
+  .game:hover {
+    transform: scale(1.1);
+    background: rgba(255,111,145,0.7);
+    box-shadow: 0 0 30px #ff6f91;
+  }
+
+  .game h2 {
+    color: #fff;
+    text-shadow: 0 0 10px #ff6f91;
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 25px;
+    background: linear-gradient(45deg, #ff6f91, #ff9472);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 15px;
+    box-shadow: 0 0 15px #ff6f91;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+
+  a:hover {
+    background: linear-gradient(45deg, #ff4f70, #ff6f91);
+    box-shadow: 0 0 30px #ff4f70, 0 0 60px #ff6f91;
+  }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="container">
+  <h1>🎮 Meu Site de Jogos Épico!</h1>
+  <div id="game-list" class="game-list"></div>
+</div>
+
+<!-- Música de fundo -->
+<audio autoplay loop>
+  <source src="musica-lofi.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // Lista de jogos ilimitada
+  const games = [
+    { name: "Jogo 1", link: "https://www.mediafire.com/file/seuarquivo1" },
+    { name: "Jogo 2", link: "https://www.mediafire.com/file/seuarquivo2" },
+    { name: "Jogo 3", link: "https://www.mediafire.com/file/seuarquivo3" }
+    // Adicione mais jogos aqui
+  ];
+
+  const gameList = document.getElementById('game-list');
+  games.forEach(game => {
+    const gameDiv = document.createElement('div');
+    gameDiv.classList.add('game');
+    gameDiv.innerHTML = `<h2>${game.name}</h2><a href="${game.link}" target="_blank">Baixar</a>`;
+    gameList.appendChild(gameDiv);
+  });
+
+  // Partículas interativas estilo galáxia
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particlesArray = [];
+  let mouse = { x: null, y: null };
+  const colors = ['#ff6f91','#ff9472','#f9f871','#6fffb0','#72f9ff'];
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initParticles();
+  });
+
+  window.addEventListener('mousemove', event => {
+    mouse.x = event.x;
+    mouse.y = event.y;
+  });
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 4 + 1;
+      this.speedX = Math.random() * 1 - 0.5;
+      this.speedY = Math.random() * 1 - 0.5;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if(this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if(this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+
+      if(mouse.x && mouse.y) {
+        let dx = this.x - mouse.x;
+        let dy = this.y - mouse.y;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 120) {
+          this.x += dx / dist;
+          this.y += dy / dist;
+        }
+      }
+    }
+    draw() {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  function initParticles() {
+    particlesArray = [];
+    for(let i = 0; i < 200; i++) {
+      particlesArray.push(new Particle());
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particlesArray.forEach(p => { p.update(); p.draw(); });
+    connectParticles();
+    requestAnimationFrame(animate);
+  }
+
+  function connectParticles() {
+    for(let a = 0; a < particlesArray.length; a++) {
+      for(let b = a; b < particlesArray.length; b++) {
+        let dx = particlesArray[a].x - particlesArray[b].x;
+        let dy = particlesArray[a].y - particlesArray[b].y;
+        let distance = Math.sqrt(dx*dx + dy*dy);
+        if(distance < 120) {
+          ctx.strokeStyle = 'rgba(255,111,145,' + (1 - distance/120) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+          ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  initParticles();
+  animate();
+</script>
+</body>
+  </html>
